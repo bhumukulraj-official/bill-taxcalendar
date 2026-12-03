@@ -1,19 +1,23 @@
 # Scope and commercial plan — TaxCalendar
 
-**Approved scope and budget.** Price: **₹26,500**. Scope changes need a written change request.
+**Proposed bounded pilot, pending client acceptance.** Price: **₹26,500**. Scope changes need a written change request. The original request remains in `internal-files/request.md`; this file records the recommended pilot boundary after the delivery review.
 
 ## Included pilot
-1. **F1:** Maintain accountant-approved compliance due dates.
-2. **F2:** Assign obligations to client profiles.
-3. **F3:** Schedule email or approved WhatsApp reminders.
-4. **F4:** Link to reviewed official payment/filing pages.
 
-One business, one operator unless a requirement explicitly needs branch/staff/end-user roles; one production environment; only the connectors and limits stated above. Where SCOPE differs from the broad portfolio tagline, this bounded pilot governs the proposal.
+1. **F1:** Accountant-entered and accountant-reviewed compliance due dates with source, time zone and recurrence/holiday rules.
+2. **F2:** Obligation assignment to operator-managed client profiles with firm/client data separation.
+3. **F3:** Scheduled email reminders through one approved provider/template, with provider status, bounded retry and idempotent sends.
+4. **F4:** Accountant-reviewed official payment/filing links with allowlist and redirect checks; links do not create or pay challans.
+5. **F5:** Acknowledgment by the assigned client or authorized accountant against the verified deadline version.
+
+One firm/operator, operator-managed client profiles, one email provider/template set and one production environment. No WhatsApp adapter or client self-service portal is included.
 
 ## Explicitly excluded / later phase
-Automated filing, challan generation, tax advice, guaranteed absence of penalties. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
+
+WhatsApp reminders, client self-service/multi-tenant portal, automated filing, challan generation, tax advice and guaranteed absence of penalties. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
 
 ## Provisional development allocation
+
 | Work package | Amount |
 |---|---:|
 | Brief, prototype and provider feasibility | ₹5,300 |
@@ -22,23 +26,25 @@ Automated filing, challan generation, tax advice, guaranteed absence of penaltie
 | Deployment instructions and handover | ₹2,650 |
 | **Total** | **₹26,500** |
 
-Allocation is illustrative, not a committed invoice breakdown. Taxes, hosting, domains, storage/video, SMS/WhatsApp, telephony, API subscriptions and payment transaction fees are **excluded provisionally and paid directly by the client**. Confirm tax-inclusive/exclusive treatment before issuing a quote. No recurring provider fee is implied to be included in this one-time budget.
+Allocation is illustrative, not a committed invoice breakdown. Taxes, hosting, domains, storage/video, SMS/WhatsApp, telephony, API subscriptions and payment transaction fees are excluded provisionally and paid directly by the client. Confirm tax-inclusive/exclusive treatment before issuing a quote. No recurring provider fee is implied to be included in this one-time budget.
 
 ## Proposed delivery gates
+
 | Gate | Work / evidence | Client approval |
 |---|---|---|
-| M1 — scope feasibility | F1 inputs, sample data, access/permissions and provider sandbox success | Owner approves bounded scope and baseline fixtures |
-| M2 — reviewable pilot | Demonstrate F1–F4 and failure handling on staging | Owner reviews artifacts and requests in-scope corrections |
-| M3 — handover | Acceptance tests, repository/export, deployment instructions and restore evidence | Named signatory records final acceptance |
+| M1 — scope feasibility | Email provider/templates/schedule, client permissions/separation, due-date source/review, time zone/holiday, official-link and acknowledgment rules confirmed | Owner approves the bounded scope and baseline fixtures |
+| M2 — reviewable pilot | F1–F5 demonstrated on staging with unreviewed date, cross-client access, provider failure, duplicate reminder, unsafe link and unauthorized acknowledgment evidence | Owner reviews artifacts and requests in-scope corrections |
+| M3 — handover | Acceptance tests, repository/export, deployment instructions, backup/restore evidence and sanitized reminder/acknowledgment records | Named signatory records final acceptance |
 
-Payment proposal (negotiable): 50% ₹13,250 upon accepted quote/agreement; 50% ₹13,250 upon agreed final review gate. Payment rows are separate from technical milestones. Never mark funds received from a user screenshot alone.
+Payment proposal (negotiable): 50% ₹13,250 on accepted quote/agreement; 50% ₹13,250 on the agreed final review gate. Payment rows are separate from technical milestones. Never mark funds received from a user screenshot alone.
 
 ## Changes, timing and dependencies
-No delivery date is promised without provider approval and samples. Estimate duration after M1. New connectors, extra roles/branches, larger batch sizes or previously excluded promises require written change request with revised price/date; do not absorb them into this budget. Revision count, warranty length, maintenance pricing, cancellation/refund rules and IP transfer terms remain open commercial decisions, not assumed free services.
+
+No delivery date is promised until M1 confirms email access and accountant review. Estimate duration after M1. WhatsApp, client self-service, extra firms/tenants, automated filing or previously excluded promises require a written change request with revised price/date. Revision count, warranty length, maintenance pricing, cancellation/refund rules and IP transfer terms remain open commercial decisions, not assumed free services.
 
 ## Go / no-go conditions
-- Due dates are entered by the accountant. The app does not invent dates.
-- Deadlines may change.
-- Challan links do not create or pay challans.
 
-If provider access is denied, stop and obtain approval for a manual/import fallback or re-quote; do not substitute unauthorized scraping, fabricated responses, fake paid transactions or an undocumented connector.
+- Due dates are entered and reviewed by the accountant. The app does not invent dates; changed dates require re-review.
+- Client data is separated by firm/client scope. Unverified dates cannot be scheduled.
+- Email is the only reminder channel. No reminder is marked sent without provider evidence.
+- Official links are reviewed and informational; they do not create or pay challans. No tax advice or penalty guarantee is made.

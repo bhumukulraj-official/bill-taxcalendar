@@ -25,11 +25,17 @@ Quote line items on the studio API use rupees.
 - Payments are separate from the M1–M3 delivery gates.
 
 ## Left out of this price
-Automated filing, challan generation, tax advice, guaranteed absence of penalties. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
+WhatsApp reminders, client self-service/multi-tenant portal, automated filing, challan generation, tax advice and guaranteed absence of penalties. Also excluded: native mobile apps, enterprise multi-tenancy unless explicitly scoped, data migration, 24/7 support, custom hardware, penetration-test certification and full legal/tax compliance certification.
 
 ## Still open before a quote is sent
-- Tax inclusive or exclusive
-- Revisions included
-- Whether a contract signature is required
-- Quote valid-until date
-- Warranty, support, cancellation and IP terms
+
+| Item | Owner | Status | Due gate / build impact |
+|---|---|---|---|
+| TC-01 email provider/sender identity/templates/schedule | Client accountant + provider | Open — blocker | M1; blocks reminders |
+| TC-02 accountant/client permissions/profiles/data separation | Client accountant/owner | Open — blocker | M1; blocks assignments/acknowledgment |
+| TC-03 due-date source/review/recurrence/time zone/holiday changes | Client accountant | Open — blocker | M1; blocks dates/reminders |
+| TC-04 official-link allowlist/review owner/redirect/link-check | Client accountant | Open — blocker | M1; blocks official links |
+| TC-05 acknowledgment semantics/who may acknowledge/reset rule | Client accountant | Open — blocker | M1; blocks acknowledgment |
+| TC-07 acceptance signatory and client/deadline/email fixtures | Client owner | Open — blocker | M2/M3; blocks acceptance |
+| TC-06 email only at ₹26,500; WhatsApp adapter and client self-service/multi-tenant portal are later | Studio lead + Client owner | Resolved for this pilot | Written in PRD/SCOPE/architecture |
+| TC-08 tax inclusive/exclusive, revisions, contract signature, quote validity, warranty, support, cancellation and IP | Studio lead + Client owner | Open — commercial gate | Blocks quote/contract |

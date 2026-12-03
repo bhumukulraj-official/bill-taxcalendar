@@ -8,13 +8,14 @@ Current description: proposed TaxCalendar pilot for CA Firm / Startup
 | Gate | Evidence | Client approval | Status |
 |---|---|---|---|
 | M1 — scope feasibility | F1 inputs, sample data, access/permissions and provider sandbox success | Owner approves bounded scope and baseline fixtures | pending |
-| M2 — reviewable pilot | Demonstrate F1–F4 and failure handling on staging | Owner reviews artifacts and requests in-scope corrections | pending |
-| M3 — handover | Acceptance tests, repository/export, deployment instructions and restore evidence | Named signatory records final acceptance | pending |
+| M2 — reviewable pilot | Demonstrate F1–F5 and failure handling on staging | Owner reviews artifacts and requests in-scope corrections | pending |
+| M3 — handover | Acceptance tests, repository/export, deployment instructions, reminder/acknowledgment and restore evidence | Named signatory records final acceptance | pending |
 
 ## Go / no-go
-- Due dates are entered by the accountant. The app does not invent dates.
-- Deadlines may change.
-- Challan links do not create or pay challans.
+- Due dates are entered and reviewed by the accountant. The app does not invent dates; changed dates require re-review.
+- Client data is separated by firm/client scope. Unverified dates cannot be scheduled.
+- Email is the only reminder channel. No reminder is marked sent without provider evidence.
+- Official links are reviewed and informational; they do not create or pay challans. No tax advice or penalty guarantee is made.
 
 ## Fill in after completion
 - Repository URL:

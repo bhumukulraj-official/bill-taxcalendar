@@ -1,40 +1,51 @@
 # Architecture — TaxCalendar
 
-Status: approved minimal design. No source code, migrations or runtime behavior is claimed to exist.
+Status: proposed minimal design for the ₹26,500 bounded pilot. No source code, migrations or runtime behavior is claimed to exist. Explicit decisions are in `ADR.md`.
 
 ## Deployment shape and modules
-**Next.js full-stack application with server-side domain modules.** Prefer one deployable business backend to keep the ₹26,500 envelope realistic. Preview stack: `Node.js, WhatsApp API, Cron Jobs, Next.js`. Select maintained supported versions during implementation. Build the client preview without a language, speech, vision, or image model. Seeded data must be enough to click through F1–F4 without a provider account.
 
-Modules: identity/configuration → obligation, deadline, reminder → provider adapters → audit/error handling. UI requests pass through server-side validation and domain permissions before database writes or provider calls. For a worker-only tool, configuration uses an operator-only file/environment, not unnecessary registration screens.
+**One Next.js full-stack application with server-side domain modules, one email provider and a bounded scheduler.** Modules: accountant identity/client profiles → obligation/deadline entry/review → client assignment → official-link review → email template/schedule → reminder worker/status → acknowledgment → audit/error handling. Every mutation passes server-side validation and firm/client-scope authorization.
 
-Data flow: authorized input → validation/limits → persist minimal record → apply domain logic → human review where required → authorized external action/export → persisted outcome. Slow external operations use a bounded job table/worker where necessary. Start with cron or Postgres-backed job records; add Redis/BullMQ only if workflow concurrency/retry demands justify the extra service (the workflow-builder idea may warrant it after measurement).
+Data flow: accountant draft → reviewed deadline/source → client assignment → approved email schedule → idempotent reminder job → provider status → client/official link view → acknowledgment. Scheduling uses a bounded cron/worker path; page interactions are synchronous. Provider failure leaves visible retryable state and never false reminded status.
 
-## Conceptual data model
-- `Obligation(type,authority,sourceUrl)`
-- `Deadline(obligationId,date,reviewedBy)`
-- `Reminder(deadlineId,clientId,status)`
-- Add stable IDs, created/updated timestamps and owner/business scope to persisted entities; keep personal fields only when required.
-- Job/Event when asynchronous: id, sourceEventId (unique per provider), entityId, state, attempts, nextAttemptAt and sanitized lastError. Replaying the same event must not duplicate an external effect.
-- AuditEntry: actor, action, resource, timestamp, outcome; redact tokens and sensitive bodies.
+## Conceptual data model and access
 
-Storage proposal: **PostgreSQL for business records and job/event state**. Objects are private by default and referenced by key; downloads require authorized expiring links. DB foreign keys and indexes are to be implemented after entity/volume approval, not presumed present. Enforce relationship ownership and unique provider IDs. Store financial values as integer paise with currency; choose exact decimal arithmetic for rates/quantities, and define rounding before invoice/royalty/calorie-independent calculations.
+- `Obligation(id,businessId,type,authority,sourceUrl,status,createdBy)` — Accountant read/write; Client read assigned only; Worker read.
+- `Deadline(id,obligationId,version,dueDate,timeZone,recurrenceRule,reviewedBy,reviewedAt,status)` — Accountant read/write/verify; Client read assigned verified; Worker read. Edits create a new review version.
+- `ClientProfile(id,businessId,name,contact,status)` — Accountant read/write; Client read own; Worker read approved recipient fields.
+- `ClientObligation(id,clientId,obligationId,deadlineId,status,assignedBy,assignedAt)` — Accountant read/write; Client read own; Worker read. Unique client + obligation + deadline version.
+- `OfficialLink(id,obligationId,url,authority,reviewedBy,reviewedAt,status)` — Accountant read/write/review; Client read assigned reviewed; Worker read.
+- `Reminder(id,clientObligationId,templateVersion,scheduledFor,idempotencyKey,providerMessageId,status,attempts,sanitizedError)` — Accountant read/retry; Client read own status; Worker create/update. Unique idempotency key.
+- `Acknowledgment(id,clientObligationId,deadlineVersionId,actor,note,createdAt)` — Accountant read/create on behalf; Client read/create own; Worker read.
+- `AuditEntry(actor,action,resource,timestamp,outcome)` — Accountant read; service append. Redact recipient/personal fields and tokens.
+
+All entities carry stable IDs, business scope and created/updated timestamps. Foreign keys prevent cross-firm/client/obligation/deadline relationships. Acknowledgments reference the verified deadline version. Exact indexes/retention are implemented after TC-01 to TC-05 close.
 
 ## State flow and invariants
+
 `draft → accountant_verified → scheduled → reminded → acknowledged`
 
-Reject actions that do not apply to the current state; use a version/transaction guard on competing mutations. A failed provider action preserves retryable state and visible failure evidence. Finished/approved financial or contractual outputs are versioned rather than silently overwritten. No public publication or irreversible write is triggered merely by displaying a preview.
+- Accountant review: `draft → accountant_verified`; edits to date/source/assignment return the affected deadline to `draft` for re-review.
+- Valid assignment/template/schedule: `accountant_verified → scheduled`; unverified dates cannot be scheduled.
+- Provider acceptance: `scheduled → reminded`; provider failure leaves `scheduled` with retry state and visible evidence.
+- Authorized acknowledgment: `reminded|scheduled → acknowledged` with actor/time and verified deadline version; a later date change requires re-review and follows the approved reset rule.
+- Duplicate reminder jobs use the same assignment + due date + template key and cannot send duplicate emails.
+
+Reject actions that do not apply to the current state and use version/transaction guards on competing mutations. A failed provider action preserves retryable state and visible evidence. No preview or link view verifies a date or sends a reminder.
 
 ## Security and privacy model
-- Default single-business scope. Every resource query checks ownership/membership; role checking alone is insufficient. Explicitly public pages expose only publishable fields.
-- Operator authentication: use one maintained auth mechanism with secure sessions/CSRF protection as applicable. If worker-only, restrict OS/service account and configuration access instead. No phone OTP requirement without a real user need.
-- Store secrets on the server/environment; encrypt long-lived provider tokens and rotate on handover. HTTPS; never ship a service key to browser JavaScript.
-- Validate file type/size and identifiers; sanitize rendered rich text; parameterize DB access; rate-limit public entry points; avoid private-network URL fetching and revalidate redirects/DNS for any URL ingestion.
-- Validate provider webhook signature over the required raw payload; reject stale/replayed events when supported; persist before acknowledging when reliable processing requires it.
-- Use test data before production. Agree retention/deletion, access logs, backup retention and third-party processing consent with the client. Do not put original client screenshots/data in public portfolios.
+
+- Single-firm scope with client separation. Every obligation, deadline, assignment, link, reminder and acknowledgment query checks firm and client scope; no public routes.
+- Use maintained accountant/operator auth with secure sessions. Client viewers, if enabled, see only their own assignments and approved acknowledgment action. Worker cannot verify dates or change assignments.
+- Validate due dates/time zones, recurrence rules, recipient fields, template versions and official URLs. Allowlist official-link scheme/host and check redirects; block unsafe/unreviewed links.
+- Store email secrets server-side and rotate at handover. Record audit entries for review, assignment, schedule, send, link review, acknowledgment and denied attempts; redact recipient/personal fields.
+- Use synthetic clients and email test mode until production approval. Agree retention/backup and provider terms before real reminders. No WhatsApp provider receives data.
 
 ## Product-specific safety / design decisions
-- Due dates are entered by the accountant. The app does not invent dates.
-- Deadlines may change.
-- Challan links do not create or pay challans.
 
-These are proposed guardrails, not signed ADRs. Full OpenAPI, database DDL, exhaustive state diagrams and vendor-specific code contracts are intentionally deferred until approved scope/provider access.
+- Due dates are accountant-entered/reviewed; the app does not invent dates and changed dates require re-review.
+- Client data is separated by firm/client scope; unverified dates cannot be scheduled.
+- Email is the only reminder channel; no reminded status without provider evidence.
+- Official links are reviewed and informational; no challan/payment/tax-advice/penalty-guarantee claim.
+
+These decisions are recorded with Status, Context, Decision and Consequences in `ADR.md`.
