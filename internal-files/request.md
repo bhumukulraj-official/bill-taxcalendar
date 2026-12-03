@@ -23,8 +23,8 @@ Accountant-entered GST, TDS, and ROC due dates send reminders. The app does not 
 - **F4:** Link to reviewed official payment/filing pages.
 
 ## Budget the request would carry
-- Proposed: ₹7,000
-- Same amount in paise for `POST /requests`: 700000
+- Proposed: ₹26,500
+- Same amount in paise for `POST /requests`: 2650000
 - Currency: INR
 - Flexible: no, until a client negotiates
 - Deadline: not set

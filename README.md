@@ -1,6 +1,6 @@
 # TaxCalendar - Compliance Reminder SaaS
 
-- Provisional development budget: **₹7,000** (micro-tool pilot); within the owner's ₹2,000–₹50,000 range. Tax treatment is unconfirmed.
+- Provisional development budget: **₹26,500** (bounded pilot MVP); within the ₹25,000–₹35,000 project range. Tax treatment is unconfirmed.
 - Intended buyer: CA Firm / Startup. This describes a target persona, not a verified customer.
 - Build concept: Accountant-entered GST, TDS, and ROC due dates send reminders. The app does not invent dates.
 - Client preview: seeded screens cover the pilot. No model API and no live provider account.

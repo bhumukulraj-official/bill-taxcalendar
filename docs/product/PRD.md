@@ -1,6 +1,6 @@
 # Product requirements — TaxCalendar
 
-Status: approved for build. Budget envelope: ₹7,000.
+Status: approved for build. Budget envelope: ₹26,500.
 
 ## Business problem
 Founders miss GST due dates, pay penalty. The original business claims are supplied assumptions, not independently validated market statistics.
