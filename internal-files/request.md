@@ -17,10 +17,11 @@ Founders miss GST due dates, pay penalty. The original business claims are suppl
 Accountant-entered GST, TDS, and ROC due dates send reminders. The app does not invent dates.
 
 ## Requirements
-- **F1:** Maintain accountant-approved compliance due dates.
-- **F2:** Assign obligations to client profiles.
-- **F3:** Schedule email or approved WhatsApp reminders.
-- **F4:** Link to reviewed official payment/filing pages.
+- **F1:** Accountant-entered and accountant-reviewed compliance due dates with source, time zone and recurrence/holiday rules.
+- **F2:** Obligation assignment to operator-managed client profiles with firm/client data separation.
+- **F3:** Scheduled email reminders through one approved provider/template, with provider status, bounded retry and idempotent sends.
+- **F4:** Accountant-reviewed official payment/filing links with allowlist and redirect checks; links do not create or pay challans.
+- **F5:** Acknowledgment by the assigned client or authorized accountant against the verified deadline version.
 
 ## Budget the request would carry
 - Proposed: ₹26,500
